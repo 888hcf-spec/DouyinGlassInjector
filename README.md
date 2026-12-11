@@ -1,2 +1,45 @@
-# DouyinGlassInjector
-Douyin Native Glass Injector — official Apple Liquid Glass (UIGlassEffect) dylib for injecting into the original Douyin IPA
+# Douyin Native Glass Injector
+
+给原版抖音 IPA 注入苹果官方 Liquid Glass 效果的动态库组件。
+
+## 它做什么
+
+- 使用 Apple 官方 Liquid Glass API：UIKit 的 `UIGlassEffect`（iOS 26+），
+  通过 `UIVisualEffectView` 承载。不是普通模糊、不是半透明、不是假玻璃。
+- 系统不支持 `UIGlassEffect` 时直接不生效，不会用假效果冒充。
+- 运行时扫描抖音的界面层级，按几何与结构识别底部导航栏、顶部导航栏、
+  评论面板和右侧操作按钮，在其原有内容背后插入玻璃材质层，
+  并清掉原有不透明背景。原有布局、按钮、手势和业务逻辑不动。
+- 不修改登录、账号、网络请求和视频播放。
+
+## 注入方法（全能签）
+
+1. 准备原版抖音 IPA 和本仓库 Release 里的 `DouyinGlass.dylib`。
+2. 在全能签里导入抖音 IPA，选择「注入」/「添加动态库」，
+   选中 `DouyinGlass.dylib`。
+3. 正常签名并安装。
+4. 打开抖音，底部栏和顶部栏应呈现悬浮液态玻璃效果。
+
+**先用小号测试，不要用主账号。** 抖音会检测重签名和注入，
+主账号有封号风险。
+
+## 关闭效果
+
+在抖音的沙盒里写 UserDefaults：键 `DouyinGlassEnabled` 设为 `false`
+即可关闭并恢复原背景（默认开启）。删除注入重装也可完全移除。
+
+## 兼容性
+
+- 目标设备：iPhone 13 / iOS 27.0.1（官方玻璃 API 需 iOS 26+）。
+- 架构：arm64。最低部署版本 iOS 17，低版本系统上自动不生效。
+- 依赖：仅 UIKit / Foundation 系统框架，无第三方依赖。
+- 安装名：`@rpath/DouyinGlass.dylib`，全能签注入时会自动处理加载路径。
+
+## 已知限制（如实说明）
+
+- 本组件按界面几何与结构启发式识别导航栏，不依赖抖音私有类名。
+  抖音版本更新后界面结构变化，可能需要调整识别规则。
+- 右侧操作按钮只处理标准 `UIControl` 类型的按钮；自绘视图可能识别不到。
+- 效果需要在真机上验证；如出现闪退、错位或没效果，
+  请截图反馈界面情况以便迭代识别规则。
+- 调试日志写在抖音沙盒 `Documents/DouyinGlass.log`。
